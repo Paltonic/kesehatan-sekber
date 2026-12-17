@@ -21,6 +21,11 @@ Nama pengisi bisa diketik bebas. Daftar pilihan cepatnya ada di `lib/petugas.js`
 ## Pasang di Netlify
 Unggah folder ini ke GitHub, hubungkan ke Netlify, isi empat variabel yang sama di **Environment variables**, lalu deploy. Pengaturan build sudah ada di `netlify.toml`.
 
+## Pasang di Android
+Buka website di Chrome, lalu ketuk **Pasang aplikasi** di Beranda (atau menu ⋮ > Instal aplikasi). Harus lewat alamat https, jadi uji di Netlify.
+
+Semua halaman bisa dilihat tanpa mengisi nama. Nama diminta saat mulai input atau mengubah data.
+
 ## Setelah acara
 1. Halaman **Rekap**: Unduh CSV atau Salin ringkasan LPJ.
 2. Halaman **Atur > Hapus data**: ketik HAPUS. Semua pasien dan catatan obat terhapus; daftar obat, diagnosa, dan pertanyaan tetap ada.

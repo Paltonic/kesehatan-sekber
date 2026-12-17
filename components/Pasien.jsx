@@ -95,8 +95,9 @@ function KartuObat({ obat, hasil, beri }) {
 }
 
 export function DetailPasien({ id }) {
-  const { pasien, catatan, obat, diagnosa, pertanyaan, kerja, setPesan, kini } = useData();
-  const [catat, setCatat] = useState(null);
+  const { pasien, catatan, obat, diagnosa, pertanyaan, kerja, setPesan, kini, petugas, setMintaNama } = useData();
+  const [catat, setCatatS] = useState(null);
+  const setCatat = (v) => (v && !petugas ? setMintaNama(true) : setCatatS(v));
   const p = pasien.find((x) => x.id === id);
   if (!p) return <p className="kosong">Data pasien tidak ditemukan atau sudah dihapus. <a href="#pasien">Kembali</a></p>;
   const riwayat = catatan.filter((c) => c.pasienId === id);

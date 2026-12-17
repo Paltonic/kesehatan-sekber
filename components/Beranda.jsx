@@ -1,6 +1,7 @@
 'use client';
 import { useData } from './Konteks';
 import { Rujukan } from './Umum';
+import Pasang from './Pasang';
 import { bahaya, jam, periksa, tgl, tglIndo, JAM } from '../lib/periksa';
 
 export default function Beranda() {
@@ -18,6 +19,7 @@ export default function Beranda() {
     <div className="lajur">
       <div className="judul"><div><h1>Pos Kesehatan</h1><p className="sub">Bina Widya 2026, {tglIndo(hari)}</p></div><a className="tombol" href="#baru">Anamnesis baru</a></div>
       <p className="angka"><span><b>{pasien.length}</b> pasien</span><span><b>{minumHariIni.length}</b> kali minum obat hari ini</span><span><b>{gawat.length}</b> dengan tanda bahaya</span></p>
+      <Pasang />
       {gawat.length > 0 && <section className="kartu bahaya"><h2>Perlu perhatian segera</h2><ul className="daftar">{gawat.map((p) => <li key={p.id}><a className="baris" href={`#pasien/${p.id}`}><div><strong>{p.jawaban.nama}</strong><small>{bahaya(p).join('; ')}</small></div></a></li>)}</ul></section>}
       <section className="kartu"><h2>Sedang minum obat</h2>
         {!pantau.length && <p className="catat">Belum ada yang minum obat dalam 24 jam terakhir.</p>}
