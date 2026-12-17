@@ -5,6 +5,9 @@ import { Centang, KotakTeks, ke } from './Umum';
 import { BAGIAN, KONDISI, TANDA_BAHAYA } from '../lib/data-lain';
 import { idBaru, simpan } from '../lib/db';
 
+// Warna bagian disamakan dengan blok di ringkasan pasien.
+const WARNA = { Keluhan: 'w-keluhan', 'Tanda vital': 'w-gejala', 'Riwayat medis': 'w-riwayat', Penanganan: 'w-penanganan' };
+
 export function Isian({ q, nilai, ubah }) {
   const p = { id: `q-${q.id}`, value: nilai || '', placeholder: q.contoh, required: q.wajib, onChange: (e) => ubah(e.target.value) };
   if (q.tipe === 'pilihan') return (
@@ -55,7 +58,7 @@ export default function Anamnesis({ id }) {
         const isi = pertanyaan.filter((q) => q.bagian === b);
         if (!isi.length) return null;
         return (
-          <section className="kartu" key={b}>
+          <section className={`kartu isi-form ${WARNA[b] || ''}`} key={b}>
             <h2>{b}</h2>
             {isi.map((q) => (
               <div className="isian" key={q.id}>

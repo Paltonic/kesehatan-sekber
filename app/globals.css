@@ -50,3 +50,13 @@ dialog .masuk { margin:0; max-width:none; border:0; padding:0; } dialog .masuk h
 main { padding-left:max(16px,env(safe-area-inset-left)); padding-right:max(16px,env(safe-area-inset-right)); }
 button,a { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .tumbuh { display:block; resize:none; overflow:hidden; line-height:1.45; }
+/* Warna lembut per kelompok informasi: sama di form anamnesis dan ringkasan pasien. Merah dan kuning khusus untuk peringatan. */
+.w-keluhan { --wl:#e3f0ec; --wt:#0b5146; } .w-gejala { --wl:#ecebf5; --wt:#463c72; } .w-riwayat { --wl:#e5edf7; --wt:#254672; } .w-penanganan { --wl:#ebf1e0; --wt:#43541d; }
+.blok { background:var(--wl); border-radius:8px; padding:12px 14px; } .blok h3 { color:var(--wt); margin:0 0 4px; } .blok dt { color:var(--wt); }
+.bloks { display:grid; gap:10px; }
+.keluhan { font-size:1.3rem; font-weight:700; line-height:1.3; white-space:pre-line; } .waktu { display:flex; flex-wrap:wrap; gap:2px 20px; margin-top:4px; }
+.tanda { grid-template-columns:repeat(3,1fr); gap:10px; } .tanda>div { border:1px solid var(--garis); border-radius:8px; padding:10px 14px; min-width:0; } .tanda dd { font-size:1.15rem; font-weight:700; line-height:1.3; }
+.tanda .waspada { background:var(--kuning-muda); border-color:#ecd9a4; } .tanda .waspada * { color:var(--kuning); } .tanda .bahaya { background:var(--merah-muda); border-color:#eab8b3; } .tanda .bahaya * { color:var(--merah); }
+.poin { display:block; font-size:1rem; } .poin>div { display:grid; grid-template-columns:170px 1fr; gap:12px; padding:3px 0; } .poin dd { font-weight:700; }
+.isi-form { overflow:hidden; } .isi-form>h2 { margin:-18px -18px 0; padding:11px 18px; background:var(--wl,#e8edeb); color:var(--wt,var(--tinta)); }
+@media (max-width:640px) { .poin>div { grid-template-columns:112px 1fr; } .tanda { grid-template-columns:1fr 1fr; } .tanda>div:last-child { grid-column:1/-1; } }

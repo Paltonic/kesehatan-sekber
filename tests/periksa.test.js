@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { periksa, bahaya, kondisiPasien, isiAlergi, cocok, csv, dariInput, tgl, jam, keInput, JAM } from '../lib/periksa.js';
+import { periksa, bahaya, kondisiPasien, isiAlergi, cocok, csv, dariInput, tgl, jam, keInput, JAM, teksLapor } from '../lib/periksa.js';
 import { OBAT } from '../lib/data-obat.js';
-import { DIAGNOSA, GRUP, KONDISI } from '../lib/data-lain.js';
+import { DIAGNOSA, GRUP, KONDISI, PERTANYAAN } from '../lib/data-lain.js';
 
 const ob = (id) => OBAT.find((x) => x.id === id);
 const T = dariInput('2026-12-25T12:00');
@@ -52,4 +52,19 @@ test('pembacaan jawaban', () => {
 test('waktu WIB dan CSV', () => {
   assert.equal(tgl(dariInput('2026-12-26T00:10')), '2026-12-26'); assert.equal(keInput(T), '2026-12-25T12:00');
   assert.ok(csv([['=1+1', 'a"b']]).includes(`"'=1+1","a""b"`));
+});
+
+const hana = { id: 'a', waktu: T, petugas: 'Livana', kondisi: ['maag'], bahaya: [], jawaban: { nama: 'Hana', umur: '18', gender: 'Perempuan', status: 'Peserta', keluhan: 'Nyeri di bagian perut kiri', sejak: '2 jam lalu', memburuk: 'Setelah minum vitamin', nyeri: '7', gejala: 'Mata merah,', suhu: '37', umum: 'Pucat', alergi: 'Tidak ada', riwayat: 'Maag', rutin: 'Promag', cocok: 'Lansoprazol', asupan: '11.30', penanganan: 'Minum air madu' } };
+test('teks WA ringkas, tidak mengulang, dan tidak menghilangkan info penting', () => {
+  const t = teksLapor(hana, PERTANYAAN, [{ ...minum('promag', 1), jumlah: 2, unit: 'tablet' }], 'Maag / asam lambung');
+  console.log(t);
+  for (const v of Object.values(hana.jawaban)) assert.ok(t.includes(v.replace(/,$/, '')), v);
+  assert.ok(t.includes('*Riwayat:* Maag\n'));
+  assert.ok(t.includes('Promag (tablet) 2 tablet (25/12 11.00)'));
+  const x = teksLapor({ ...hana, kondisi: ['hamil'], bahaya: ['Nyeri dada'], jawaban: { ...hana.jawaban, alergi: 'Amoxicillin', suhu: '', tambahan: 'Sudah' } }, [...PERTANYAAN, { id: 'tambahan', label: 'Sudah makan?' }], []);
+  for (const v of ['TANDA BAHAYA: Nyeri dada', '*Alergi:* Amoxicillin', '*Suhu:* Belum diukur', 'Maag, Hamil / menyusui', '*Sudah makan:* Sudah', '*Obat dari pos:* Belum ada']) assert.ok(x.includes(v), v);
+});
+test('riwayat kosong tidak ditulis sebagai "tidak ada"', () => {
+  const t = (riwayat) => teksLapor({ ...hana, kondisi: [], jawaban: { ...hana.jawaban, riwayat } }, PERTANYAAN, []);
+  assert.ok(t('').includes('*Riwayat:* Belum ditanya')); assert.ok(t('tidak ada').includes('*Riwayat:* Tidak ada'));
 });

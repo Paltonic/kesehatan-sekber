@@ -2,8 +2,7 @@
 import { useState } from 'react';
 import { useData } from './Konteks';
 import { Dialog, Golongan, Rujukan, ke } from './Umum';
-import { KONDISI } from '../lib/data-lain';
-import { bahaya, cocok, dariInput, jam, keInput, kondisiPasien, periksa, teksLapor, tgl, tglIndo } from '../lib/periksa';
+import { bahaya, cocok, dariInput, jam, keInput, periksa, ringkasan, teksLapor, tgl, tglIndo } from '../lib/periksa';
 import { hapus, hapusMassal, idBaru, simpan } from '../lib/db';
 
 export function DaftarPasien() {
@@ -102,7 +101,6 @@ export function DetailPasien({ id }) {
   if (!p) return <p className="kosong">Data pasien tidak ditemukan atau sudah dihapus. <a href="#pasien">Kembali</a></p>;
   const riwayat = catatan.filter((c) => c.pasienId === id);
   const tanda = bahaya(p);
-  const khusus = kondisiPasien(p);
   const dx = diagnosa.find((d) => d.id === p.diagnosaId);
   const urut = { aman: 0, hati: 1, stop: 2 };
   const saran = (dx?.obat || []).map((o) => obat.find((x) => x.id === o)).filter(Boolean);
@@ -111,9 +109,10 @@ export function DetailPasien({ id }) {
   const mirip = diagnosa.filter((d) => cocok(d, p));
   const perHari = Object.entries(Object.groupBy ? Object.groupBy(riwayat, (c) => tgl(c.waktu)) : riwayat.reduce((m, c) => ((m[tgl(c.waktu)] ||= []).push(c), m), {}));
 
+  const r = ringkasan(p, pertanyaan, riwayat, dx?.nama);
+  const teksWa = teksLapor(p, pertanyaan, riwayat, dx?.nama);
   const salin = async () => {
-    const teks = teksLapor(p, pertanyaan, riwayat);
-    try { await navigator.clipboard.writeText(teks); setPesan('Laporan disalin, tempel di grup WA'); } catch { window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, '_blank'); }
+    try { await navigator.clipboard.writeText(teksWa); setPesan('Ringkasan disalin, tempel di WA'); } catch { setPesan('Browser menolak menyalin. Pakai tombol Kirim ke WA.'); }
   };
   const buang = async () => {
     if (!confirm(`Hapus ${p.jawaban.nama} dan ${riwayat.length} catatan obatnya? Tidak bisa dikembalikan.`)) return;
@@ -128,12 +127,16 @@ export function DetailPasien({ id }) {
 
       {tanda.length > 0 && <section className="kartu bahaya"><h2>Tanda bahaya: hubungi fasilitas kesehatan</h2><ul>{tanda.map((x) => <li key={x}>{x}</li>)}</ul><Rujukan ringkas /></section>}
 
-      <section className="kartu">
-        <h2>Ringkasan anamnesis</h2>
-        <dl className="ringkas">{pertanyaan.filter((q) => !['nama', 'umur', 'gender', 'status'].includes(q.id) && p.jawaban[q.id]).map((q) => <div key={q.id}><dt>{q.label}</dt><dd>{p.jawaban[q.id]}</dd></div>)}
-          {khusus.length > 0 && <div><dt>Kondisi khusus</dt><dd>{khusus.map((k) => KONDISI[k]).join(', ')}</dd></div>}</dl>
+      <section className="kartu dokter">
+        <h2>Ringkasan pasien</h2>
+        <div className="blok w-keluhan"><h3>Keluhan utama</h3><p className="keluhan">{r.keluhan}</p>{r.waktu.length > 0 && <p className="waktu">{r.waktu.map(([k, v]) => <span key={k}>{k}: <b>{v}</b></span>)}</p>}</div>
+        <dl className="tanda">{r.tanda.map(([k, v, t]) => <div key={k} className={t}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <div className="bloks">{[['gejala', 'Yang terlihat'], ['riwayat', 'Riwayat dan obat'], ['penanganan', 'Penanganan']].map(([g, judul]) => {
+          const isi = r.baris.filter((x) => x[2] === g);
+          return isi.length > 0 && <div key={g} className={`blok w-${g}`}><h3>{judul}</h3><dl className="poin">{isi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>;
+        })}</div>
         {p.sebelumnya?.length > 0 && <p className="catat">Keluhan sebelumnya: {p.sebelumnya.map((s) => `${s.keluhan} (${tglIndo(tgl(s.waktu))} ${jam(s.waktu)}${s.petugas ? `, oleh ${s.petugas}` : ''})`).join('; ')}</p>}
-        <div className="aksi"><button className="tombol kecil garis" onClick={salin}>Salin laporan WA</button><a className="tombol kecil garis" href={`#baru/${id}`}>Keluhan baru</a></div>
+        <div className="aksi"><a className="tombol kecil" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(teksWa)}`}>Kirim ke WA</a><button className="tombol kecil garis" onClick={salin}>Salin teks</button><a className="tombol kecil garis" href={`#baru/${id}`}>Keluhan baru</a></div>
       </section>
 
       <section className="kartu">
