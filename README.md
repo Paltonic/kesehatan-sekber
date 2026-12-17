@@ -12,10 +12,13 @@ Buka http://localhost:3000
 ## Hubungkan Firebase
 1. Buat project di https://console.firebase.google.com, lalu tambahkan aplikasi Web.
 2. Salin `.env.example` menjadi `.env.local` dan isi empat nilainya.
-3. **Authentication > Sign-in method**: aktifkan Email/Password. Di tab **Users**, buat akun untuk tiap petugas.
-4. **Firestore Database**: buat database (mode production), lalu tempel isi `firestore.rules` di tab **Rules** dan klik Publish.
-5. Di Firestore, buat koleksi `tim`. Untuk tiap akun, tambah dokumen dengan **Document ID = User UID** dari halaman Authentication (isi field bebas, misalnya `nama`). Akun yang tidak ada di `tim` tidak bisa melihat data.
-6. Jalankan ulang `npm run dev`, masuk, dan coba simpan satu pasien dari dua HP berbeda.
+3. **Authentication > Sign-in method**: aktifkan **Anonymous**. Tidak perlu membuat akun.
+4. **Firestore Database > Rules**: tempel isi `firestore.rules`, klik Publish.
+5. **Firestore > Data**: buat koleksi `akses`, Document ID `acara`, field `kode` (string) berisi kode tim, minimal 12 huruf dan angka acak.
+6. Bagikan link `https://SITUS-ANDA/#kode=KODE` hanya di grup tim.
+
+Nama pengisi bisa diketik bebas. Daftar pilihan cepatnya ada di `lib/petugas.js`.
+Link bocor? Ganti isi `kode`, hapus semua dokumen di koleksi `tim`, lalu bagikan link baru.
 
 ## Pasang di Netlify
 Unggah folder ini ke GitHub, hubungkan ke Netlify, isi empat variabel yang sama di **Environment variables**, lalu deploy. Pengaturan build sudah ada di `netlify.toml`.

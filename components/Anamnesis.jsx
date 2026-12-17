@@ -36,7 +36,7 @@ export default function Anamnesis({ id }) {
     pertanyaan.forEach((q) => { bersih[q.id] ??= ''; });
     if (bersih.umur) bersih.umur = bersih.umur.replace(',', '.');
     const data = { jawaban: bersih, kondisi, bahaya, waktu: Date.now(), petugas, diagnosaId: '',
-      sebelumnya: lama ? [...(lama.sebelumnya || []), { waktu: lama.waktu, keluhan: lama.jawaban.keluhan, diagnosaId: lama.diagnosaId || '' }] : [] };
+      sebelumnya: lama ? [...(lama.sebelumnya || []), { waktu: lama.waktu, keluhan: lama.jawaban.keluhan, petugas: lama.petugas || '', diagnosaId: lama.diagnosaId || '' }] : [] };
     const ok = await kerja(() => simpan('pasien', pid, data), 'Anamnesis tersimpan');
     setSibuk(false);
     if (ok) ke(`pasien/${pid}`);

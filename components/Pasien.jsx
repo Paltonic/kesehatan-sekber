@@ -9,17 +9,17 @@ import { hapus, hapusMassal, idBaru, simpan } from '../lib/db';
 export function DaftarPasien() {
   const { pasien, catatan } = useData();
   const [cari, setCari] = useState('');
-  const isi = pasien.filter((p) => `${p.jawaban.nama} ${p.jawaban.keluhan}`.toLowerCase().includes(cari.toLowerCase()));
+  const isi = pasien.filter((p) => `${p.jawaban.nama} ${p.jawaban.keluhan} ${p.petugas} ${catatan.filter((c) => c.pasienId === p.id).map((c) => c.petugas).join(' ')}`.toLowerCase().includes(cari.toLowerCase()));
   return (
     <div className="lajur">
       <div className="judul"><h1>Pasien</h1><a className="tombol" href="#baru">Anamnesis baru</a></div>
-      {pasien.length > 0 && <input type="search" aria-label="Cari pasien" placeholder="Cari nama atau keluhan" value={cari} onChange={(e) => setCari(e.target.value)} />}
+      {pasien.length > 0 && <input type="search" aria-label="Cari pasien" placeholder="Cari nama, keluhan, atau petugas" value={cari} onChange={(e) => setCari(e.target.value)} />}
       {!isi.length && <p className="kosong">{pasien.length ? 'Tidak ada yang cocok.' : 'Belum ada pasien. Mulai dari anamnesis.'}</p>}
       <ul className="daftar">
         {isi.map((p) => {
           const n = catatan.filter((c) => c.pasienId === p.id).length;
           return <li key={p.id}><a className="baris" href={`#pasien/${p.id}`}>
-            <div><strong>{p.jawaban.nama}</strong><small>{p.jawaban.keluhan}</small></div>
+            <div><strong>{p.jawaban.nama}</strong><small>{p.jawaban.keluhan}</small><small>Ditangani {p.petugas || '-'}</small></div>
             <div className="kanan">{bahaya(p).length > 0 && <span className="gol gol-keras">Tanda bahaya</span>}<small>{n ? `${n} kali minum obat` : 'Belum minum obat'}</small></div>
           </a></li>;
         })}
@@ -29,7 +29,7 @@ export function DaftarPasien() {
 }
 
 export function FormCatat({ pasien, obatAwal, tutup }) {
-  const { obat, catatan, petugas, setPetugas, kerja } = useData();
+  const { obat, catatan, petugas, kerja } = useData();
   const [obatId, setObat] = useState(obatAwal?.id || '');
   const [jumlah, setJumlah] = useState('1');
   const [waktu, setWaktu] = useState(keInput(Date.now()));
@@ -65,7 +65,7 @@ export function FormCatat({ pasien, obatAwal, tutup }) {
           <div className="isian"><label htmlFor="c-jml">Jumlah {pilih?.unit && `(${pilih.unit})`}</label><input id="c-jml" inputMode="decimal" required pattern="[0-9]+([.,][0-9]+)?" value={jumlah} onChange={(e) => setJumlah(e.target.value)} /></div>
           <div className="isian"><label htmlFor="c-wkt">Waktu minum (WIB)</label><input id="c-wkt" type="datetime-local" required value={waktu} onChange={(e) => setWaktu(e.target.value)} /></div>
         </div>
-        <div className="isian"><label htmlFor="c-ptg">Petugas</label><input id="c-ptg" required value={petugas} placeholder="Contoh: Livana" onChange={(e) => setPetugas(e.target.value)} /></div>
+        <p className="catat">Dicatat oleh <strong>{petugas}</strong></p>
         {h?.alasan.length > 0 && <div className={`periksa ${h.status}`} role="status"><strong>{h.status === 'stop' ? 'Jangan diberikan dulu' : 'Perhatikan'}</strong><ul>{h.alasan.map((a) => <li key={a}>{a}</li>)}</ul>{h.bolehLagi > ts && <p>Boleh lagi mulai {tglIndo(tgl(h.bolehLagi))} jam {jam(h.bolehLagi)}</p>}</div>}
         {h?.status === 'stop' && <div className="isian"><label htmlFor="c-arah">Nama dokter atau apoteker yang mengizinkan</label><input id="c-arah" required minLength={3} value={arahan} placeholder="Contoh: dr. Budi, Royal Klinik" onChange={(e) => setArahan(e.target.value)} /></div>}
         {depan && <p className="galat">Waktu minum tidak boleh di masa depan.</p>}
@@ -122,7 +122,7 @@ export function DetailPasien({ id }) {
   return (
     <div className="lajur">
       <a href="#pasien" className="balik">Semua pasien</a>
-      <div className="judul"><div><h1>{p.jawaban.nama}</h1><p className="sub">{[p.jawaban.umur && `${p.jawaban.umur} tahun`, p.jawaban.gender, p.jawaban.status].filter(Boolean).join(', ')}</p></div>
+      <div className="judul"><div><h1>{p.jawaban.nama}</h1><p className="sub">{[p.jawaban.umur && `${p.jawaban.umur} tahun`, p.jawaban.gender, p.jawaban.status].filter(Boolean).join(', ')}</p><p className="sub">Anamnesis oleh <b>{p.petugas || '-'}</b>, {tglIndo(tgl(p.waktu))} jam {jam(p.waktu)}</p></div>
         <button className="tombol" onClick={() => setCatat({})}>Catat minum obat</button></div>
 
       {tanda.length > 0 && <section className="kartu bahaya"><h2>Tanda bahaya: hubungi fasilitas kesehatan</h2><ul>{tanda.map((x) => <li key={x}>{x}</li>)}</ul><Rujukan ringkas /></section>}
@@ -131,7 +131,7 @@ export function DetailPasien({ id }) {
         <h2>Ringkasan anamnesis</h2>
         <dl className="ringkas">{pertanyaan.filter((q) => !['nama', 'umur', 'gender', 'status'].includes(q.id) && p.jawaban[q.id]).map((q) => <div key={q.id}><dt>{q.label}</dt><dd>{p.jawaban[q.id]}</dd></div>)}
           {khusus.length > 0 && <div><dt>Kondisi khusus</dt><dd>{khusus.map((k) => KONDISI[k]).join(', ')}</dd></div>}</dl>
-        {p.sebelumnya?.length > 0 && <p className="catat">Keluhan sebelumnya: {p.sebelumnya.map((s) => `${s.keluhan} (${tglIndo(tgl(s.waktu))} ${jam(s.waktu)})`).join('; ')}</p>}
+        {p.sebelumnya?.length > 0 && <p className="catat">Keluhan sebelumnya: {p.sebelumnya.map((s) => `${s.keluhan} (${tglIndo(tgl(s.waktu))} ${jam(s.waktu)}${s.petugas ? `, oleh ${s.petugas}` : ''})`).join('; ')}</p>}
         <div className="aksi"><button className="tombol kecil garis" onClick={salin}>Salin laporan WA</button><a className="tombol kecil garis" href={`#baru/${id}`}>Keluhan baru</a></div>
       </section>
 

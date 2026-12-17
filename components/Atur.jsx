@@ -88,9 +88,8 @@ function HapusData() {
 
 const TAB = { pertanyaan: ['Pertanyaan', Pertanyaan], diagnosa: ['Diagnosa', Diagnosa], rujukan: ['Rujukan', () => <><h2>Rumah sakit dan klinik rujukan</h2><section className="kartu"><Rujukan /></section></>], hapus: ['Hapus data', HapusData] };
 export default function Atur({ tab }) {
-  const { akun } = useData();
   const aktif = TAB[tab] ? tab : 'pertanyaan';
   const Isi = TAB[aktif][1];
   return <div className="lajur"><h1>Pengaturan</h1><nav className="tab" aria-label="Pengaturan">{Object.entries(TAB).map(([k, [n]]) => <a key={k} href={`#atur/${k}`} aria-current={k === aktif ? 'page' : undefined}>{n}</a>)}</nav><Isi />
-    {!modeCoba && <p className="catat">Masuk sebagai {akun.email}. <button className="polos" onClick={keluar}>Keluar</button></p>}</div>;
+    {!modeCoba && <button className="polos" onClick={() => confirm('Keluar dari HP ini? Untuk masuk lagi perlu link tim.') && keluar()}>Keluar dari HP ini</button>}</div>;
 }

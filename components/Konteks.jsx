@@ -34,7 +34,7 @@ export function Penyedia({ akun, children }) {
   // Jalankan penyimpanan, beri kabar berhasil atau gagal.
   const kerja = useCallback(async (f, sukses) => {
     try { const h = await f(); if (sukses) setPesan(typeof sukses === 'function' ? sukses(h) : sukses); return true; }
-    catch (e) { setPesan(`Gagal: ${e.code === 'permission-denied' ? 'akun ini belum terdaftar di tim' : e.message}`); return false; }
+    catch (e) { setPesan(`Gagal: ${e.code === 'permission-denied' ? 'HP ini belum terdaftar, buka lagi link tim' : e.message}`); return false; }
   }, []);
 
   const nilai = useMemo(() => ({
