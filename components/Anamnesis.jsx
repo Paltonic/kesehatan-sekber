@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useData } from './Konteks';
-import { Centang, ke } from './Umum';
+import { Centang, KotakTeks, ke } from './Umum';
 import { BAGIAN, KONDISI, TANDA_BAHAYA } from '../lib/data-lain';
 import { idBaru, simpan } from '../lib/db';
 
@@ -11,9 +11,10 @@ export function Isian({ q, nilai, ubah }) {
     <div className="chips" role="group" aria-label={q.label}>
       {(q.opsi || []).map((x) => <button type="button" key={x} aria-pressed={nilai === x} className={nilai === x ? 'chip on' : 'chip'} onClick={() => ubah(nilai === x ? '' : x)}>{x}</button>)}
     </div>);
-  if (q.tipe === 'panjang') return <textarea rows={2} {...p} />;
+  if (q.tipe === 'panjang') return <KotakTeks {...p} />;
   if (q.tipe === 'angka') return <input type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Isi dengan angka" {...p} />;
-  return <input type="text" autoComplete="off" {...p} />;
+  if (q.id === 'nama') return <input type="text" autoComplete="off" {...p} />;
+  return <KotakTeks satu {...p} />;
 }
 
 export default function Anamnesis({ id }) {

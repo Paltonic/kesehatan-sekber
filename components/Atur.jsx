@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useData } from './Konteks';
-import { Centang, Dialog, Rujukan } from './Umum';
+import { Centang, Dialog, KotakTeks, Rujukan } from './Umum';
 import { BAGIAN, DIAGNOSA, PERTANYAAN } from '../lib/data-lain';
 import { hapus, hapusMassal, idBaru, simpan } from '../lib/db';
 import { tgl, tglIndo } from '../lib/periksa';
@@ -19,11 +19,11 @@ function FormTanya({ awal, tutup }) {
     if (await kerja(() => simpan('pertanyaan', id || idBaru(), d), 'Pertanyaan tersimpan')) tutup();
   };
   return <Dialog judul={awal ? 'Ubah pertanyaan' : 'Buat pertanyaan'} tutup={tutup}><form className="lajur" onSubmit={kirim}>
-    <div className="isian"><label htmlFor="t-l">Pertanyaan</label><input id="t-l" required value={f.label} placeholder="Contoh: Sudah makan hari ini?" onChange={u('label')} /></div>
-    <div className="isian"><label htmlFor="t-c">Contoh jawaban (placeholder)</label><input id="t-c" value={f.contoh} placeholder="Contoh: Sudah, jam 07.00 bubur ayam" onChange={u('contoh')} /></div>
+    <div className="isian"><label htmlFor="t-l">Pertanyaan</label><KotakTeks satu id="t-l" required value={f.label} placeholder="Contoh: Sudah makan hari ini?" onChange={u('label')} /></div>
+    <div className="isian"><label htmlFor="t-c">Contoh jawaban (placeholder)</label><KotakTeks satu id="t-c" value={f.contoh} placeholder="Contoh: Sudah, jam 07.00 bubur ayam" onChange={u('contoh')} /></div>
     <div className="dua"><div className="isian"><label htmlFor="t-b">Bagian</label><select id="t-b" value={f.bagian} onChange={u('bagian')}>{BAGIAN.map((b) => <option key={b}>{b}</option>)}</select></div>
       <div className="isian"><label htmlFor="t-t">Jenis jawaban</label><select id="t-t" disabled={awal?.inti} value={f.tipe} onChange={u('tipe')}><option value="teks">Teks pendek</option><option value="panjang">Teks panjang</option><option value="angka">Angka</option><option value="pilihan">Pilihan</option></select></div></div>
-    {f.tipe === 'pilihan' && <div className="isian"><label htmlFor="t-o">Pilihan, pisahkan dengan koma</label><input id="t-o" required value={f.opsi} placeholder="Contoh: Sudah, Belum" onChange={u('opsi')} /></div>}
+    {f.tipe === 'pilihan' && <div className="isian"><label htmlFor="t-o">Pilihan, pisahkan dengan koma</label><KotakTeks satu id="t-o" required value={f.opsi} placeholder="Contoh: Sudah, Belum" onChange={u('opsi')} /></div>}
     {f.tipe !== 'pilihan' && <label className="cek"><input type="checkbox" disabled={awal?.inti} checked={!!f.wajib} onChange={u('wajib')} /> Wajib diisi</label>}
     <button className="tombol besar">Simpan</button></form></Dialog>;
 }
@@ -52,9 +52,9 @@ function FormDx({ awal, tutup }) {
   };
   return <Dialog judul={awal ? 'Ubah diagnosa' : 'Tambah diagnosa'} tutup={tutup}><form className="lajur" onSubmit={kirim}>
     <div className="isian"><label htmlFor="d-n">Nama diagnosa</label><input id="d-n" required value={f.nama} placeholder="Contoh: Sariawan" onChange={u('nama')} /></div>
-    <div className="isian"><label htmlFor="d-k">Kata keluhan, pisahkan dengan koma</label><input id="d-k" value={f.kunci} placeholder="Contoh: sariawan, mulut perih" onChange={u('kunci')} /></div>
-    <div className="isian"><label htmlFor="d-t">Tindakan</label><textarea id="d-t" rows={2} value={f.tindakan} placeholder="Contoh: Kumur air garam, banyak minum" onChange={u('tindakan')} /></div>
-    <div className="isian"><label htmlFor="d-r">Bawa ke klinik bila</label><textarea id="d-r" rows={2} value={f.rujuk} placeholder="Contoh: Tidak bisa makan dan minum" onChange={u('rujuk')} /></div>
+    <div className="isian"><label htmlFor="d-k">Kata keluhan, pisahkan dengan koma</label><KotakTeks satu id="d-k" value={f.kunci} placeholder="Contoh: sariawan, mulut perih" onChange={u('kunci')} /></div>
+    <div className="isian"><label htmlFor="d-t">Tindakan</label><KotakTeks id="d-t" value={f.tindakan} placeholder="Contoh: Kumur air garam, banyak minum" onChange={u('tindakan')} /></div>
+    <div className="isian"><label htmlFor="d-r">Bawa ke klinik bila</label><KotakTeks id="d-r" value={f.rujuk} placeholder="Contoh: Tidak bisa makan dan minum" onChange={u('rujuk')} /></div>
     <div className="isian"><label>Obat yang disarankan</label><Centang pilihan={obat.filter((o) => !o.grup?.includes('antibiotik')).map((o) => [o.id, o.nama])} nilai={f.obat} ubah={(v) => setF({ ...f, obat: v })} /><small>Antibiotik tidak bisa dimasukkan ke rekomendasi.</small></div>
     <button className="tombol besar">Simpan</button></form></Dialog>;
 }

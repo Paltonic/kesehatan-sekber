@@ -18,13 +18,12 @@ export function Penyedia({ children }) {
   const [db, setDb] = useState({});
   const [galat, setGalat] = useState('');
   const [pesan, setPesan] = useState('');
-  const [petugas, setPetugasS] = useState('');
+  const [petugas, setPetugasS] = useState(() => { try { return localStorage.getItem('petugas') || ''; } catch { return ''; } });
   const [mintaNama, setMintaNama] = useState(false);
   const [online, setOnline] = useState(true);
   const [kini, setKini] = useState(Date.now());
 
   useEffect(() => {
-    try { setPetugasS(localStorage.getItem('petugas') || ''); } catch {}
     const lepas = ['pasien', 'catatan', 'obat', 'diagnosa', 'pertanyaan'].map((k) =>
       pantau(k, (isi) => setDb((s) => ({ ...s, [k]: isi })), (e) => setGalat(e.code || e.message)));
     const t = setInterval(() => setKini(Date.now()), 30000);

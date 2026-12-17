@@ -49,3 +49,4 @@ dialog { border:0; border-radius:14px; padding:20px; width:min(560px,calc(100vw 
 dialog .masuk { margin:0; max-width:none; border:0; padding:0; } dialog .masuk h1 { font-size:1.2rem; }
 main { padding-left:max(16px,env(safe-area-inset-left)); padding-right:max(16px,env(safe-area-inset-right)); }
 button,a { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.tumbuh { display:block; resize:none; overflow:hidden; line-height:1.45; }

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useData } from './Konteks';
-import { Centang, Dialog, Golongan } from './Umum';
+import { Centang, Dialog, Golongan, KotakTeks } from './Umum';
 import { GOLONGAN, GRUP, KONDISI } from '../lib/data-lain';
 import { hapus, idBaru, simpan } from '../lib/db';
 import { OBAT } from '../lib/data-obat';
@@ -11,7 +11,7 @@ function FormObat({ awal, tutup }) {
   const [f, setF] = useState({ nama: '', stok: '', satuan: 'tablet', golongan: 'bebas', khasiat: '', aturan: '', makan: '', efek: '', unit: 'tablet', usiaMin: 12, grup: [], hindari: [], tersedia: true, oral: true, exp: '', ...awal,
     jeda: awal?.jeda ?? '', maxKali: awal?.maxKali ?? '', maxSekali: awal?.maxSekali ?? '' });
   const u = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const teks = (k, label, contoh, wajib) => <div className="isian"><label htmlFor={`o-${k}`}>{label}</label><input id={`o-${k}`} value={f[k] || ''} placeholder={contoh} required={wajib} onChange={u(k)} /></div>;
+  const teks = (k, label, contoh, wajib) => <div className="isian"><label htmlFor={`o-${k}`}>{label}</label><KotakTeks satu id={`o-${k}`} value={f[k] || ''} placeholder={contoh} required={wajib} onChange={u(k)} /></div>;
   const angka = (k, label) => <div className="isian"><label htmlFor={`o-${k}`}>{label}</label><input id={`o-${k}`} type="number" min="0" step="any" value={f[k]} onChange={u(k)} /></div>;
   const bawaan = awal && OBAT.some((o) => o.id === awal.id);
   const kirim = async (e) => {

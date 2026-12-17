@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { GOLONGAN, RUJUKAN } from '../lib/data-lain';
 
 export const ke = (h) => { window.location.hash = h; };
@@ -29,6 +29,28 @@ export function Rujukan({ ringkas }) {
       ))}
     </ul>
   );
+}
+
+/** Kotak teks yang tingginya mengikuti isi, termasuk contoh jawaban (placeholder). satu: Enter tidak membuat baris baru. */
+export function KotakTeks({ satu, value, ...p }) {
+  const ref = useRef(null);
+  const ukur = () => {
+    const e = ref.current;
+    if (!e) return;
+    e.style.height = 'auto';
+    e.style.height = `${e.scrollHeight + e.offsetHeight - e.clientHeight}px`;
+  };
+  useLayoutEffect(ukur, [value, p.placeholder]);
+  useEffect(() => {
+    // Ukur ulang saat lebar berubah (HP diputar) dan setelah huruf selesai dimuat.
+    let lebar = 0;
+    const o = new ResizeObserver(([x]) => { if (x.contentRect.width !== lebar) { lebar = x.contentRect.width; ukur(); } });
+    o.observe(ref.current);
+    document.fonts?.ready.then(ukur);
+    return () => o.disconnect();
+  }, []);
+  return <textarea ref={ref} className="tumbuh" rows={satu ? 1 : 3} value={value || ''} {...p}
+    onKeyDown={satu ? (e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); } : undefined} />;
 }
 
 export function Centang({ pilihan, nilai, ubah }) {

@@ -37,13 +37,15 @@ function Isi() {
   const [hal, id] = rute.split('/');
   const aktif = hal === 'baru' ? 'pasien' : hal;
   if (galat) return <main><div className="kartu masuk"><h1>Data belum bisa dibuka</h1><p>{galat === 'permission-denied' ? 'Firestore Rules belum diperbarui, atau masa pakainya sudah lewat. Publish firestore.rules terbaru di Firebase.' : `${galat}. Periksa koneksi lalu muat ulang halaman.`}</p></div></main>;
+  // Nama pengisi wajib diisi sebelum halaman mana pun terbuka.
+  if (!petugas) return <main><Nama simpan={setPetugas} /></main>;
   return <>
     <header className="atas"><a href="#" className="merek">Pos Kesehatan</a><nav aria-label="Menu utama">{MENU.map(([k, n]) => <a key={k} href={`#${k}`} aria-current={aktif === k ? 'page' : undefined}>{n}</a>)}</nav></header>
     {modeCoba && <p className="coba">Mode coba: data hanya tersimpan di browser ini. Hubungkan Firebase sebelum dipakai tim.</p>}
     {!online && <p className="coba" role="status">Tidak ada internet. Data yang tampil mungkin belum lengkap, dan input belum bisa disimpan.</p>}
-    <p className="tugas">{petugas ? <>Pengisi: <b>{petugas}</b> <button className="polos" onClick={() => setMintaNama(true)}>Ganti</button></> : <>Mode lihat. <button className="polos" onClick={() => setMintaNama(true)}>Isi nama untuk input data</button></>}</p>
+    <p className="tugas">Pengisi: <b>{petugas}</b> <button className="polos" onClick={() => setMintaNama(true)}>Ganti</button></p>
     <main>{!siap ? <p className="kosong">Memuat data…</p>
-      : hal === 'baru' && !petugas ? <Nama simpan={setPetugas} /> : hal === 'baru' ? <Anamnesis key={id || 'baru'} id={id} /> : hal === 'pasien' ? (id ? <DetailPasien key={id} id={id} /> : <DaftarPasien />)
+      : hal === 'baru' ? <Anamnesis key={id || 'baru'} id={id} /> : hal === 'pasien' ? (id ? <DetailPasien key={id} id={id} /> : <DaftarPasien />)
       : hal === 'obat' ? <Obat /> : hal === 'rekap' ? <Rekap /> : hal === 'atur' ? <Atur tab={id} /> : <Beranda />}
       <p className="penafian">Alat bantu pencatatan untuk tim P3K, bukan pengganti dokter. Selalu cocokkan dengan kemasan obat.</p></main>
     {mintaNama && <Dialog judul="Nama pengisi" tutup={() => setMintaNama(false)}><Nama simpan={(n) => { setPetugas(n); setMintaNama(false); }} /></Dialog>}
