@@ -1,25 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Hanya HP yang sudah memasukkan kode tim yang boleh membaca/menulis.
-    function anggotaTim() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/tim/$(request.auth.uid));
+    // Tanpa login: siapa pun yang tahu alamat website bisa membaca dan mengubah data.
+    // Akses terkunci otomatis mulai 8 Januari 2027. Hapus data acara sebelum tanggal itu.
+    function masaAcara() {
+      return request.time < timestamp.date(2027, 1, 8);
     }
-    // HP mendaftar dengan kode yang sama dengan field "kode" di dokumen akses/acara.
-    // Dokumen itu dibuat lewat Firebase Console dan tidak bisa dibaca dari website.
-    match /tim/{uid} {
-      allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['kode'])
-        && request.resource.data.kode is string
-        && request.resource.data.kode == get(/databases/$(database)/documents/akses/acara).data.kode;
-    }
-    match /pasien/{id}     { allow read, write: if anggotaTim(); }
-    match /catatan/{id}    { allow read, write: if anggotaTim(); }
-    match /obat/{id}       { allow read, write: if anggotaTim(); }
-    match /diagnosa/{id}   { allow read, write: if anggotaTim(); }
-    match /pertanyaan/{id} { allow read, write: if anggotaTim(); }
+    match /pasien/{id}     { allow read, write: if masaAcara(); }
+    match /catatan/{id}    { allow read, write: if masaAcara(); }
+    match /obat/{id}       { allow read, write: if masaAcara(); }
+    match /diagnosa/{id}   { allow read, write: if masaAcara(); }
+    match /pertanyaan/{id} { allow read, write: if masaAcara(); }
     match /{document=**}   { allow read, write: if false; }
   }
 }

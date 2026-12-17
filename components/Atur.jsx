@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useData } from './Konteks';
 import { Centang, Dialog, Rujukan } from './Umum';
 import { BAGIAN, DIAGNOSA, PERTANYAAN } from '../lib/data-lain';
-import { hapus, hapusMassal, idBaru, keluar, modeCoba, simpan } from '../lib/db';
+import { hapus, hapusMassal, idBaru, simpan } from '../lib/db';
 import { tgl, tglIndo } from '../lib/periksa';
 
 const buangBawaan = (kol, bawaan, id) => (bawaan.some((x) => x.id === id) ? simpan(kol, id, { dihapus: true }) : hapus(kol, id));
@@ -90,6 +90,5 @@ const TAB = { pertanyaan: ['Pertanyaan', Pertanyaan], diagnosa: ['Diagnosa', Dia
 export default function Atur({ tab }) {
   const aktif = TAB[tab] ? tab : 'pertanyaan';
   const Isi = TAB[aktif][1];
-  return <div className="lajur"><h1>Pengaturan</h1><nav className="tab" aria-label="Pengaturan">{Object.entries(TAB).map(([k, [n]]) => <a key={k} href={`#atur/${k}`} aria-current={k === aktif ? 'page' : undefined}>{n}</a>)}</nav><Isi />
-    {!modeCoba && <button className="polos" onClick={() => confirm('Keluar dari HP ini? Untuk masuk lagi perlu link tim.') && keluar()}>Keluar dari HP ini</button>}</div>;
+  return <div className="lajur"><h1>Pengaturan</h1><nav className="tab" aria-label="Pengaturan">{Object.entries(TAB).map(([k, [n]]) => <a key={k} href={`#atur/${k}`} aria-current={k === aktif ? 'page' : undefined}>{n}</a>)}</nav><Isi /></div>;
 }

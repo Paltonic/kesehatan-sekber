@@ -14,7 +14,7 @@ const gabung = (bawaan, ubah) => {
   return [...m.values()].filter((x) => !x.dihapus);
 };
 
-export function Penyedia({ akun, children }) {
+export function Penyedia({ children }) {
   const [db, setDb] = useState({});
   const [galat, setGalat] = useState('');
   const [pesan, setPesan] = useState('');
@@ -34,7 +34,7 @@ export function Penyedia({ akun, children }) {
   // Jalankan penyimpanan, beri kabar berhasil atau gagal.
   const kerja = useCallback(async (f, sukses) => {
     try { const h = await f(); if (sukses) setPesan(typeof sukses === 'function' ? sukses(h) : sukses); return true; }
-    catch (e) { setPesan(`Gagal: ${e.code === 'permission-denied' ? 'HP ini belum terdaftar, buka lagi link tim' : e.message}`); return false; }
+    catch (e) { setPesan(`Gagal: ${e.code === 'permission-denied' ? 'Firestore Rules belum diperbarui' : e.message}`); return false; }
   }, []);
 
   const nilai = useMemo(() => ({
@@ -46,5 +46,5 @@ export function Penyedia({ akun, children }) {
     pertanyaan: gabung(PERTANYAAN, db.pertanyaan || []).sort((a, b) => a.urut - b.urut),
   }), [db]);
 
-  return <K.Provider value={{ ...nilai, akun, galat, pesan, setPesan, petugas, setPetugas, kini, kerja }}>{children}</K.Provider>;
+  return <K.Provider value={{ ...nilai, galat, pesan, setPesan, petugas, setPetugas, kini, kerja }}>{children}</K.Provider>;
 }

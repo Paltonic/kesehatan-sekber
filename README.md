@@ -1,6 +1,6 @@
 # Pos Kesehatan Bina Widya 2026
 
-Next.js + Firebase (Firestore dan Authentication). Tanpa konfigurasi Firebase, aplikasi berjalan di mode coba dan data hanya tersimpan di browser.
+Next.js + Firebase Firestore. Tanpa konfigurasi Firebase, aplikasi berjalan di mode coba dan data hanya tersimpan di browser.
 
 ## Coba di laptop
 ```
@@ -12,13 +12,11 @@ Buka http://localhost:3000
 ## Hubungkan Firebase
 1. Buat project di https://console.firebase.google.com, lalu tambahkan aplikasi Web.
 2. Salin `.env.example` menjadi `.env.local` dan isi empat nilainya.
-3. **Authentication > Sign-in method**: aktifkan **Anonymous**. Tidak perlu membuat akun.
-4. **Firestore Database > Rules**: tempel isi `firestore.rules`, klik Publish.
-5. **Firestore > Data**: buat koleksi `akses`, Document ID `acara`, field `kode` (string) berisi kode tim, minimal 12 huruf dan angka acak.
-6. Bagikan link `https://SITUS-ANDA/#kode=KODE` hanya di grup tim.
+3. **Firestore Database > Rules**: tempel isi `firestore.rules`, klik Publish. Tidak perlu Authentication.
+
+Tidak ada login: siapa pun yang tahu alamat website bisa membaca, mengubah, dan menghapus data. Pakai nama panggilan, dan hapus data segera setelah acara. Akses terkunci otomatis pada 8 Januari 2027; ubah tanggalnya di `firestore.rules` bila perlu.
 
 Nama pengisi bisa diketik bebas. Daftar pilihan cepatnya ada di `lib/petugas.js`.
-Link bocor? Ganti isi `kode`, hapus semua dokumen di koleksi `tim`, lalu bagikan link baru.
 
 ## Pasang di Netlify
 Unggah folder ini ke GitHub, hubungkan ke Netlify, isi empat variabel yang sama di **Environment variables**, lalu deploy. Pengaturan build sudah ada di `netlify.toml`.
