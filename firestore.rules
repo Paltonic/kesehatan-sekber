@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Hanya akun yang UID-nya ada di koleksi "tim" yang boleh membaca/menulis.
+    // Dokumen "tim" ditambah manual lewat Firebase Console.
+    function anggotaTim() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/tim/$(request.auth.uid));
+    }
+    match /pasien/{id}     { allow read, write: if anggotaTim(); }
+    match /catatan/{id}    { allow read, write: if anggotaTim(); }
+    match /obat/{id}       { allow read, write: if anggotaTim(); }
+    match /diagnosa/{id}   { allow read, write: if anggotaTim(); }
+    match /pertanyaan/{id} { allow read, write: if anggotaTim(); }
+    match /{document=**}   { allow read, write: if false; }
+  }
+}
